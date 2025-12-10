@@ -319,9 +319,30 @@ export default function ClientOrders() {
               <div className="space-y-3">
                 {selectedOrder.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <div>
+                    <div className="flex-1">
                       <p className="font-medium text-gray-900">{item.name}</p>
                       <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
+                      
+                      {/* Frame Selection Display */}
+                      {(item.selected_frame_type || item.selected_lens_type || item.selected_frame_shape) && (
+                        <div className="mt-2 space-y-1">
+                          {item.selected_frame_type && (
+                            <p className="text-xs text-gray-600">
+                              <span className="font-medium">Frame:</span> {item.selected_frame_type.replace('_', ' ')}
+                            </p>
+                          )}
+                          {item.selected_frame_shape && (
+                            <p className="text-xs text-gray-600">
+                              <span className="font-medium">Shape:</span> {item.selected_frame_shape}
+                            </p>
+                          )}
+                          {item.selected_lens_type && (
+                            <p className="text-xs text-gray-600">
+                              <span className="font-medium">Lens:</span> {item.selected_lens_type.replace('_', ' ')}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <p className="font-semibold text-[#1ABC9C]">₱{(item.price * item.quantity).toFixed(2)}</p>
                   </div>

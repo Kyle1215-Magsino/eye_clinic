@@ -4,6 +4,7 @@ import { CalendarIcon, MagnifyingGlassIcon, UserIcon, ClockIcon } from '@heroico
 import Input from '../../components/Input';
 import Badge from '../../components/Badge';
 import Loading from '../../components/Loading';
+import DataTable from '../../components/DataTable';
 import { adminAPI } from '../../api';
 import toast from 'react-hot-toast';
 
@@ -139,83 +140,84 @@ export default function AdminAppointments() {
         </div>
       </Card>
 
-      {/* Appointments List */}
-      {loading ? (
-        <Loading />
-      ) : appointments.length === 0 ? (
-        <Card className="text-center py-12">
-          <CalendarIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg">No appointments found</p>
-        </Card>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {appointments.map((appointment, index) => (
-              <Card 
-                key={appointment.id} 
-                className="hover-lift animate-fade-in-up"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="font-semibold text-lg text-gray-900 mb-1">{appointment.client?.name || 'N/A'}</h3>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <UserIcon className="h-4 w-4" />
-                      <span>{appointment.doctor?.name || 'N/A'}</span>
-                    </div>
-                  </div>
-                  <Badge status={getStatusColor(appointment.status)} className="capitalize">
-                    {appointment.status}
-                  </Badge>
-                </div>
-
-                <div className="space-y-2 mb-4">
-                  <div className="flex items-center gap-2 text-sm">
-                    <CalendarIcon className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">
-                      {new Date(appointment.appointment_date).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <ClockIcon className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">{appointment.start_time || 'N/A'}</span>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium">Reason: </span>
-                    {appointment.reason || 'No reason specified'}
-                  </p>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          {/* Pagination */}
-          <Card className="flex justify-between items-center">
-            <p className="text-sm text-gray-600">
-              Showing <span className="font-semibold">{appointments.length}</span> of <span className="font-semibold">{pagination.total}</span> appointments
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, current_page: prev.current_page - 1 }))}
-                disabled={pagination.current_page === 1}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
-              >
-                Previous
-              </button>
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, current_page: prev.current_page + 1 }))}
-                disabled={pagination.current_page === pagination.last_page}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
-              >
-                Next
-              </button>
-            </div>
-          </Card>
-        </>
-      )}
+      {/* Appointments DataTable */}
+      <DataTable
+        columns={[
+          {
+            name: 'Patient',
+            selector: row => row.client?.name,
+            sortable: true,
+            searchable: true,
+            cell: (row) => (
+              <div>
+                <div className="font-medium text-gray-900">{row.client?.name || 'N/A'}</div>
+                <div className="text-sm text-gray-500">{row.client?.email || ''}</div>
+              </div>
+            )
+          },
+          {
+            name: 'Doctor',
+            selector: row => row.doctor?.name,
+            sortable: true,
+            searchable: true,
+            cell: (row) => (
+              <div className="flex items-center gap-2">
+                <UserIcon className="h-4 w-4 text-gray-400" />
+                <span>Dr. {row.doctor?.name || 'N/A'}</span>
+              </div>
+            )
+          },
+          {
+            name: 'Date',
+            selector: row => row.appointment_date,
+            sortable: true,
+            cell: (row) => (
+              <div className="flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4 text-gray-400" />
+                <span>{new Date(row.appointment_date).toLocaleDateString()}</span>
+              </div>
+            )
+          },
+          {
+            name: 'Time',
+            selector: row => row.start_time,
+            sortable: true,
+            cell: (row) => (
+              <div className="flex items-center gap-2">
+                <ClockIcon className="h-4 w-4 text-gray-400" />
+                <span>{row.start_time || 'N/A'}</span>
+              </div>
+            )
+          },
+          {
+            name: 'Reason',
+            selector: row => row.reason,
+            searchable: true,
+            cell: (row) => (
+              <div className="max-w-xs">
+                <p className="text-sm text-gray-700 truncate">
+                  {row.reason || 'No reason specified'}
+                </p>
+              </div>
+            )
+          },
+          {
+            name: 'Status',
+            selector: row => row.status,
+            sortable: true,
+            cell: (row) => (
+              <Badge status={getStatusColor(row.status)} className="capitalize">
+                {row.status}
+              </Badge>
+            )
+          }
+        ]}
+        data={appointments}
+        loading={loading}
+        searchPlaceholder="Search appointments by patient, doctor, or reason..."
+        pageSize={10}
+        className="animate-fade-in-up"
+      />
     </div>
   );
 }

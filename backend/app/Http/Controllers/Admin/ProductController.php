@@ -47,7 +47,15 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'brand' => 'nullable|string|max:255',
             'image_url' => 'nullable|string',
+            'frame_type' => 'nullable|string|in:full_rim,semi_rimless,rimless,none',
+            'frame_shape' => 'nullable|string|max:100',
+            'lens_type' => 'nullable|string|max:100',
         ]);
+
+        // Generate product number
+        $lastProduct = Product::orderBy('id', 'desc')->first();
+        $nextNumber = $lastProduct ? ($lastProduct->id + 1) : 1;
+        $validated['product_number'] = 'PRD-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
 
         $product = Product::create($validated);
 
@@ -72,6 +80,9 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'brand' => 'nullable|string|max:255',
             'image_url' => 'nullable|string',
+            'frame_type' => 'nullable|string|in:full_rim,semi_rimless,rimless,none',
+            'frame_shape' => 'nullable|string|max:100',
+            'lens_type' => 'nullable|string|max:100',
         ]);
 
         $product->update($validated);

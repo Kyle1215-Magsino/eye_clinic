@@ -23,7 +23,10 @@ export default function AdminProducts() {
     price: '',
     stock: '',
     brand: '',
-    image_url: ''
+    image_url: '',
+    frame_type: '',
+    frame_shape: '',
+    lens_type: ''
   });
 
   useEffect(() => {
@@ -55,7 +58,10 @@ export default function AdminProducts() {
         price: product.price,
         stock: product.stock,
         brand: product.brand || '',
-        image_url: product.image_url || ''
+        image_url: product.image_url || '',
+        frame_type: product.frame_type || '',
+        frame_shape: product.frame_shape || '',
+        lens_type: product.lens_type || ''
       });
     } else {
       setSelectedProduct(null);
@@ -66,7 +72,10 @@ export default function AdminProducts() {
         price: '',
         stock: '',
         brand: '',
-        image_url: ''
+        image_url: '',
+        frame_type: '',
+        frame_shape: '',
+        lens_type: ''
       });
     }
     setShowModal(true);
@@ -201,7 +210,10 @@ export default function AdminProducts() {
               
               <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h3>
               {product.brand && (
-                <p className="text-sm text-gray-500 mb-2">{product.brand}</p>
+                <p className="text-sm text-gray-500 mb-1">{product.brand}</p>
+              )}
+              {product.product_number && (
+                <p className="text-xs text-gray-500 font-mono mb-2">{product.product_number}</p>
               )}
               
               <div className="flex justify-between items-center mb-4">
@@ -311,6 +323,44 @@ export default function AdminProducts() {
               placeholder="Enter product description..."
             />
           </div>
+
+          {/* Frame Selection Fields - Show only for eyeglasses/sunglasses/frames */}
+          {(formData.category === 'eyeglasses' || formData.category === 'sunglasses' || formData.category === 'frames') && (
+            <div className="border-t pt-4 space-y-4">
+              <h4 className="font-semibold text-gray-900">Frame Options</h4>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Frame Type
+                </label>
+                <select
+                  value={formData.frame_type}
+                  onChange={(e) => setFormData({ ...formData, frame_type: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1ABC9C]"
+                >
+                  <option value="">Select frame type</option>
+                  <option value="full_rim">Full Rim</option>
+                  <option value="semi_rimless">Semi-Rimless</option>
+                  <option value="rimless">Rimless</option>
+                  <option value="none">No Frame</option>
+                </select>
+              </div>
+
+              <Input
+                label="Frame Shape"
+                value={formData.frame_shape}
+                onChange={(e) => setFormData({ ...formData, frame_shape: e.target.value })}
+                placeholder="e.g., Round, Rectangle, Aviator"
+              />
+
+              <Input
+                label="Lens Type"
+                value={formData.lens_type}
+                onChange={(e) => setFormData({ ...formData, lens_type: e.target.value })}
+                placeholder="e.g., Single Vision, Bifocal, Progressive"
+              />
+            </div>
+          )}
 
           <div className="flex gap-3 pt-4">
             <Button type="button" variant="secondary" onClick={handleCloseModal} className="flex-1">

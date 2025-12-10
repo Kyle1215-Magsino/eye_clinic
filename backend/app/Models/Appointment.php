@@ -15,6 +15,7 @@ class Appointment extends Model
     protected $fillable = [
         'client_id',
         'doctor_id',
+        'staff_id',
         'appointment_date',
         'start_time',
         'end_time',
@@ -36,6 +37,11 @@ class Appointment extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
+    }
+
+    public function staff(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'staff_id');
     }
 
     public function prescription(): HasOne

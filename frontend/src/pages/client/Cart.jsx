@@ -168,6 +168,27 @@ export default function ClientCart() {
                       <div>
                         <h3 className="font-semibold text-gray-900">{item.name}</h3>
                         <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+                        
+                        {/* Frame Selection Display */}
+                        {(item.selected_frame_type || item.selected_lens_type || item.selected_frame_shape) && (
+                          <div className="mt-2 space-y-1">
+                            {item.selected_frame_type && (
+                              <p className="text-xs text-gray-600">
+                                <span className="font-medium">Frame:</span> {item.selected_frame_type.replace('_', ' ')}
+                              </p>
+                            )}
+                            {item.selected_frame_shape && (
+                              <p className="text-xs text-gray-600">
+                                <span className="font-medium">Shape:</span> {item.selected_frame_shape}
+                              </p>
+                            )}
+                            {item.selected_lens_type && (
+                              <p className="text-xs text-gray-600">
+                                <span className="font-medium">Lens:</span> {item.selected_lens_type.replace('_', ' ')}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <button
                         onClick={() => removeItem(item.id)}

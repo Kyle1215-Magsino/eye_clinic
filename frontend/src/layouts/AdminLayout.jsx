@@ -12,6 +12,7 @@ import {
   CalendarIcon,
   ChartBarIcon,
   ShieldCheckIcon,
+  CubeIcon,
 } from '@heroicons/react/24/outline';
 
 export default function AdminLayout() {
@@ -63,6 +64,7 @@ export default function AdminLayout() {
     { path: '/admin/products', label: 'Products', icon: <ShoppingBagIcon className="h-5 w-5" /> },
     { path: '/admin/orders', label: 'Orders', icon: <ClipboardDocumentListIcon className="h-5 w-5" /> },
     { path: '/admin/appointments', label: 'Appointments', icon: <CalendarIcon className="h-5 w-5" /> },
+    { path: '/admin/inventory', label: 'Inventory', icon: <CubeIcon className="h-5 w-5" /> },
     { path: '/admin/reports', label: 'Reports', icon: <ChartBarIcon className="h-5 w-5" /> },
     { path: '/admin/audit-logs', label: 'Audit Logs', icon: <ShieldCheckIcon className="h-5 w-5" />, badge: auditLogCount },
   ];

@@ -72,6 +72,16 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::patch('audit-logs/{auditLog}/archive', [Admin\AuditLogController::class, 'archive']);
     Route::patch('audit-logs/{auditLog}/unarchive', [Admin\AuditLogController::class, 'unarchive']);
     Route::post('audit-logs/bulk-archive', [Admin\AuditLogController::class, 'bulkArchive']);
+    
+    // Inventory API
+    Route::get('inventory', [Admin\InventoryController::class, 'index']);
+    Route::post('inventory', [Admin\InventoryController::class, 'store']);
+    Route::get('inventory/stats', [Admin\InventoryController::class, 'getStats']);
+    Route::get('inventory/product/{productId}', [Admin\InventoryController::class, 'getProductHistory']);
+    Route::patch('inventory/{transaction}/archive', [Admin\InventoryController::class, 'archive']);
+    Route::patch('inventory/{transaction}/restore', [Admin\InventoryController::class, 'restore']);
+    Route::get('inventory/{transaction}', [Admin\InventoryController::class, 'show']);
+    Route::delete('inventory/{transaction}', [Admin\InventoryController::class, 'destroy']);
 });
 
 // Doctor API Routes
@@ -79,7 +89,7 @@ Route::middleware(['auth:sanctum', 'doctor'])->prefix('doctor')->group(function 
     // Dashboard stats
     Route::get('/dashboard/stats', [Doctor\DashboardController::class, 'index']);
     
-    // Appointments API
+    // Appointments API - Doctor can view, update status, and reschedule
     Route::get('appointments', [Doctor\AppointmentController::class, 'index']);
     Route::get('appointments/{appointment}', [Doctor\AppointmentController::class, 'show']);
     Route::patch('appointments/{appointment}/status', [Doctor\AppointmentController::class, 'updateStatus']);
@@ -94,6 +104,24 @@ Route::middleware(['auth:sanctum', 'doctor'])->prefix('doctor')->group(function 
     
     // Schedule API
     Route::apiResource('schedule', Doctor\ScheduleController::class);
+});
+
+// Staff API Routes
+Route::middleware(['auth:sanctum', 'staff'])->prefix('staff')->group(function () {
+    // Dashboard stats
+    Route::get('/dashboard/stats', [App\Http\Controllers\Staff\DashboardController::class, 'index']);
+    
+    // Appointments API
+    Route::get('appointments', [App\Http\Controllers\Staff\AppointmentController::class, 'index']);
+    Route::post('appointments', [App\Http\Controllers\Staff\AppointmentController::class, 'store']);
+    Route::get('appointments/{appointment}', [App\Http\Controllers\Staff\AppointmentController::class, 'show']);
+    Route::put('appointments/{appointment}', [App\Http\Controllers\Staff\AppointmentController::class, 'update']);
+    Route::delete('appointments/{appointment}', [App\Http\Controllers\Staff\AppointmentController::class, 'destroy']);
+    Route::patch('appointments/{appointment}/status', [App\Http\Controllers\Staff\AppointmentController::class, 'updateStatus']);
+    
+    // Doctors and Patients lists for appointment management
+    Route::get('doctors', [App\Http\Controllers\Staff\AppointmentController::class, 'getDoctors']);
+    Route::get('patients', [App\Http\Controllers\Staff\AppointmentController::class, 'getPatients']);
 });
 
 // Client API Routes

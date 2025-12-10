@@ -16,6 +16,9 @@ class Cart extends Model
         'client_id',
         'product_id',
         'quantity',
+        'selected_frame_type',
+        'selected_frame_shape',
+        'selected_lens_type',
     ];
 
     protected $casts = [

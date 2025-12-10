@@ -86,16 +86,19 @@ export default function NotificationsModal({ isOpen, onClose }) {
   };
 
   const getIcon = (type) => {
-    switch (type) {
-      case 'appointment':
-        return <CalendarIcon className="h-6 w-6 text-blue-500" />;
-      case 'order':
-        return <ShoppingBagIcon className="h-6 w-6 text-green-500" />;
-      case 'prescription':
-        return <DocumentTextIcon className="h-6 w-6 text-purple-500" />;
-      default:
-        return <ExclamationCircleIcon className="h-6 w-6 text-gray-500" />;
+    const typeKey = type?.toLowerCase() || '';
+    
+    if (typeKey.includes('appointment')) {
+      return <CalendarIcon className="h-6 w-6 text-blue-500" />;
     }
+    if (typeKey.includes('order')) {
+      return <ShoppingBagIcon className="h-6 w-6 text-green-500" />;
+    }
+    if (typeKey.includes('prescription')) {
+      return <DocumentTextIcon className="h-6 w-6 text-purple-500" />;
+    }
+    
+    return <BellIcon className="h-6 w-6 text-[#1ABC9C]" />;
   };
 
   const getTimeAgo = (timestamp) => {

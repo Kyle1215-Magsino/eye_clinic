@@ -2,16 +2,17 @@ import React, { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Loading from '../../components/Loading';
 import Input from '../../components/Input';
+import Modal from '../../components/Modal';
 import Button from '../../components/Button';
+import DataTable from '../../components/DataTable';
 import { 
   CalendarIcon, 
   ClockIcon, 
   MagnifyingGlassIcon,
   FunnelIcon,
-  UserIcon,
   CheckCircleIcon,
   XCircleIcon,
-  PencilIcon
+  CalendarDaysIcon
 } from '@heroicons/react/24/outline';
 import { doctorAPI } from '../../api';
 import toast from 'react-hot-toast';
@@ -21,6 +22,13 @@ export default function DoctorAppointments() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [rescheduleData, setRescheduleData] = useState({
+    appointment_date: '',
+    start_time: '',
+    end_time: ''
+  });
 
   useEffect(() => {
     fetchAppointments();
@@ -49,6 +57,52 @@ export default function DoctorAppointments() {
     }
   };
 
+  const handleReschedule = (appointment) => {
+    setSelectedAppointment(appointment);
+    setRescheduleData({
+      appointment_date: appointment.appointment_date,
+      start_time: appointment.start_time,
+      end_time: appointment.end_time
+    });
+    setShowRescheduleModal(true);
+  };
+
+  const handleRescheduleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await doctorAPI.rescheduleAppointment(selectedAppointment.id, rescheduleData);
+      toast.success('Appointment rescheduled successfully. Client has been notified.');
+      setShowRescheduleModal(false);
+      fetchAppointments();
+    } catch (error) {
+      console.error('Reschedule error:', error);
+      toast.error(error.response?.data?.message || 'Failed to reschedule appointment');
+    }
+  };
+
+  const handleReschedule = (appointment) => {
+    setSelectedAppointment(appointment);
+    setRescheduleData({
+      appointment_date: appointment.appointment_date,
+      start_time: appointment.start_time,
+      end_time: appointment.end_time
+    });
+    setShowRescheduleModal(true);
+  };
+
+  const handleRescheduleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await doctorAPI.rescheduleAppointment(selectedAppointment.id, rescheduleData);
+      toast.success('Appointment rescheduled successfully. Client has been notified.');
+      setShowRescheduleModal(false);
+      fetchAppointments();
+    } catch (error) {
+      console.error('Reschedule error:', error);
+      toast.error(error.response?.data?.message || 'Failed to reschedule appointment');
+    }
+  };
+
   const filteredAppointments = appointments.filter(appointment => {
     const matchesSearch = appointment.client?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          appointment.reason?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -69,8 +123,13 @@ export default function DoctorAppointments() {
     <div className="animate-fade-in">
       {/* Header */}
       <div className="mb-6 animate-fade-in-down">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-[#2C3E50] to-[#1ABC9C] bg-clip-text text-transparent">Appointments</h1>
-        <p className="text-gray-600 mt-1">Manage your appointment schedule and patient visits</p>
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-[#2C3E50] to-[#1ABC9C] bg-clip-text text-transparent">My Appointments</h1>
+        <p className="text-gray-600 mt-1">View your appointment schedule and update appointment status</p>
+        <div className="mt-2 p-3 bg-blue-50 border-l-4 border-blue-500 rounded">
+          <p className="text-sm text-blue-700">
+            <strong>Note:</strong> Appointment scheduling is managed by staff. You can view and update appointment status only.
+          </p>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -125,102 +184,116 @@ export default function DoctorAppointments() {
         </div>
       </Card>
 
-      {/* Appointments Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredAppointments.length > 0 ? filteredAppointments.map((appointment, index) => (
-          <Card 
-            key={appointment.id} 
-            className="animate-scale-in hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-            style={{ animationDelay: `${index * 50}ms` }}
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-[#1ABC9C] to-[#16A085] p-3 rounded-xl">
-                  <UserIcon className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg text-gray-900">{appointment.client?.name || 'Unknown Patient'}</h3>
-                  <p className="text-sm text-gray-500">{appointment.client?.email || 'No email'}</p>
-                  {appointment.client?.phone && (
-                    <p className="text-xs text-gray-500">{appointment.client.phone}</p>
-                  )}
-                </div>
+      {/* Appointments DataTable */}
+      <DataTable
+        columns={[
+          {
+            name: 'Patient',
+            selector: row => row.client?.name,
+            sortable: true,
+            searchable: true,
+            cell: (row) => (
+              <div>
+                <div className="font-medium text-gray-900">{row.client?.name || 'Unknown Patient'}</div>
+                <div className="text-sm text-gray-500">{row.client?.email || 'No email'}</div>
               </div>
+            )
+          },
+          {
+            name: 'Date',
+            selector: row => row.appointment_date,
+            sortable: true,
+            cell: (row) => (
+              <div className="flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4 text-[#1ABC9C]" />
+                <span>{row.appointment_date || 'No date set'}</span>
+              </div>
+            )
+          },
+          {
+            name: 'Time',
+            selector: row => row.start_time,
+            sortable: true,
+            cell: (row) => (
+              <div className="flex items-center gap-2">
+                <ClockIcon className="h-4 w-4 text-cyan-500" />
+                <span>{row.start_time && row.end_time ? `${row.start_time} - ${row.end_time}` : 'No time set'}</span>
+              </div>
+            )
+          },
+          {
+            name: 'Reason',
+            selector: row => row.reason,
+            searchable: true,
+            cell: (row) => (
+              <div className="max-w-xs">
+                <p className="text-sm text-gray-600 truncate">{row.reason || 'No reason specified'}</p>
+              </div>
+            )
+          },
+          {
+            name: 'Status',
+            selector: row => row.status,
+            sortable: true,
+            cell: (row) => (
               <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                appointment.status === 'approved' ? 'bg-green-100 text-green-700' :
-                appointment.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                appointment.status === 'completed' ? 'bg-purple-100 text-purple-700' :
-                appointment.status === 'declined' ? 'bg-red-100 text-red-700' :
+                row.status === 'approved' ? 'bg-green-100 text-green-700' :
+                row.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                row.status === 'completed' ? 'bg-purple-100 text-purple-700' :
+                row.status === 'declined' ? 'bg-red-100 text-red-700' :
                 'bg-gray-100 text-gray-700'
               }`}>
-                {appointment.status.toUpperCase()}
+                {row.status.toUpperCase()}
               </span>
-            </div>
-
-            <div className="space-y-3 mb-4">
-              <div className="flex items-center gap-3 text-gray-700">
-                <CalendarIcon className="h-5 w-5 text-[#1ABC9C]" />
-                <span className="font-medium">{appointment.appointment_date || 'No date set'}</span>
-              </div>
-              <div className="flex items-center gap-3 text-gray-700">
-                <ClockIcon className="h-5 w-5 text-cyan-500" />
-                <span>{appointment.start_time && appointment.end_time ? `${appointment.start_time} - ${appointment.end_time}` : 'No time set'}</span>
-              </div>
-              {appointment.reason && (
-                <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg">
-                  <p className="text-sm font-medium text-gray-700 mb-1">Reason for Visit:</p>
-                  <p className="text-sm text-gray-600">{appointment.reason}</p>
-                </div>
-              )}
-            </div>
-
-            {appointment.status !== 'completed' && appointment.status !== 'cancelled' && appointment.status !== 'declined' && (
-              <div className="flex gap-2 pt-4 border-t border-gray-200">
-                {appointment.status === 'pending' && (
-                  <>
-                    <Button 
-                      variant="success" 
-                      onClick={() => handleStatusUpdate(appointment.id, 'approved')}
-                      className="flex-1 flex items-center justify-center gap-2"
+            )
+          },
+          {
+            name: 'Actions',
+            cell: (row) => (
+              <div className="flex flex-col gap-1">
+                {row.status === 'pending' && (
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => handleStatusUpdate(row.id, 'approved')}
+                      className="px-3 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600 transition-colors flex items-center gap-1"
+                      title="Approve"
                     >
-                      <CheckCircleIcon className="h-4 w-4" />
+                      <CheckCircleIcon className="h-3 w-3" />
                       Approve
-                    </Button>
-                    <Button 
-                      variant="danger" 
-                      onClick={() => handleStatusUpdate(appointment.id, 'declined')}
-                      className="flex-1 flex items-center justify-center gap-2"
+                    </button>
+                    <button
+                      onClick={() => handleStatusUpdate(row.id, 'declined')}
+                      className="px-3 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 transition-colors flex items-center gap-1"
+                      title="Decline"
                     >
-                      <XCircleIcon className="h-4 w-4" />
+                      <XCircleIcon className="h-3 w-3" />
                       Decline
-                    </Button>
-                  </>
+                    </button>
+                  </div>
                 )}
-                {appointment.status === 'approved' && (
-                  <Button 
-                    variant="primary" 
-                    onClick={() => handleStatusUpdate(appointment.id, 'completed')}
-                    className="flex-1 flex items-center justify-center gap-2"
+                {row.status === 'approved' && (
+                  <button
+                    onClick={() => handleStatusUpdate(row.id, 'completed')}
+                    className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors flex items-center gap-1"
+                    title="Mark as Completed"
                   >
-                    <CheckCircleIcon className="h-4 w-4" />
+                    <CheckCircleIcon className="h-3 w-3" />
                     Complete
-                  </Button>
+                  </button>
+                )}
+                {(row.status === 'completed' || row.status === 'cancelled' || row.status === 'declined') && (
+                  <span className="text-xs text-gray-500">No actions</span>
                 )}
               </div>
-            )}
-          </Card>
-        )) : (
-          <div className="col-span-2">
-            <Card>
-              <div className="text-center py-12 text-gray-500">
-                <CalendarIcon className="h-16 w-16 mx-auto mb-3 opacity-50" />
-                <p className="text-lg font-medium">No appointments found</p>
-                <p className="text-sm mt-1">Try adjusting your search or filter criteria</p>
-              </div>
-            </Card>
-          </div>
-        )}
-      </div>
+            )
+          }
+        ]}
+        data={filteredAppointments}
+        loading={loading}
+        searchPlaceholder="Search appointments by patient name or reason..."
+        pageSize={10}
+        className="animate-fade-in-up"
+      />
     </div>
   );
 }

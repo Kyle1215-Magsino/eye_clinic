@@ -8,7 +8,8 @@ import {
   FunnelIcon,
   ShoppingCartIcon,
   EyeIcon,
-  StarIcon
+  StarIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
@@ -21,6 +22,13 @@ export default function ClientShop() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [priceRange, setPriceRange] = useState('all');
   const [loading, setLoading] = useState(false);
+  const [showFrameModal, setShowFrameModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [frameSelection, setFrameSelection] = useState({
+    frame_type: '',
+    frame_shape: '',
+    lens_type: ''
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -74,8 +82,44 @@ export default function ClientShop() {
   }, [selectedCategory, searchTerm, priceRange, products]);
 
   const handleAddToCart = (product) => {
-    // Add to cart functionality - replace with API call
-    toast.success(`${product.name} added to cart!`);
+    // Check if product is eyeglasses/sunglasses and requires frame selection
+    if (product.category === 'eyeglasses' || product.category === 'sunglasses' || product.category === 'frames') {
+      setSelectedProduct(product);
+      setFrameSelection({ frame_type: '', frame_shape: '', lens_type: '' });
+      setShowFrameModal(true);
+    } else {
+      // Add directly to cart for non-frame products
+      addToCartDirectly(product, {});
+    }
+  };
+
+  const addToCartDirectly = async (product, frameOptions) => {
+    try {
+      await clientAPI.addToCart({
+        product_id: product.id,
+        quantity: 1,
+        ...frameOptions
+      });
+      toast.success(`${product.name} added to cart!`);
+    } catch (error) {
+      toast.error('Failed to add to cart');
+    }
+  };
+
+  const handleConfirmFrameSelection = () => {
+    if (selectedProduct.category === 'eyeglasses' || selectedProduct.category === 'sunglasses') {
+      if (!frameSelection.frame_type || !frameSelection.lens_type) {
+        toast.error('Please select frame type and lens type');
+        return;
+      }
+    }
+    
+    addToCartDirectly(selectedProduct, {
+      selected_frame_type: frameSelection.frame_type,
+      selected_frame_shape: frameSelection.frame_shape,
+      selected_lens_type: frameSelection.lens_type
+    });
+    setShowFrameModal(false);
   };
 
   const categories = [
@@ -207,9 +251,14 @@ export default function ClientShop() {
                   {/* Product Info */}
                   <div className="space-y-3">
                     <div>
-                      <h3 className="font-bold text-lg text-gray-900 group-hover:text-[#1ABC9C] transition-colors line-clamp-1">
-                        {product.name}
-                      </h3>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h3 className="font-bold text-lg text-gray-900 group-hover:text-[#1ABC9C] transition-colors line-clamp-1 flex-1">
+                          {product.name}
+                        </h3>
+                        <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded">
+                          {product.product_number}
+                        </span>
+                      </div>
                       <p className="text-sm text-gray-600 line-clamp-2 mt-1">{product.description}</p>
                     </div>
                     
@@ -262,6 +311,99 @@ export default function ClientShop() {
           )}
         </div>
       </div>
+
+      {/* Frame Selection Modal */}
+      {showFrameModal && selectedProduct && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-900">Customize Your {selectedProduct.category}</h3>
+              <button
+                onClick={() => setShowFrameModal(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {/* Product Info */}
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <p className="font-semibold text-gray-900">{selectedProduct.name}</p>
+                <p className="text-sm text-gray-600">{selectedProduct.product_number}</p>
+              </div>
+
+              {/* Frame Type */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Frame Type <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={frameSelection.frame_type}
+                  onChange={(e) => setFrameSelection({ ...frameSelection, frame_type: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1ABC9C] focus:border-transparent"
+                >
+                  <option value="">Select frame type</option>
+                  <option value="full_rim">Full Rim</option>
+                  <option value="semi_rimless">Semi-Rimless</option>
+                  <option value="rimless">Rimless</option>
+                  <option value="none">No Frame (Lenses Only)</option>
+                </select>
+              </div>
+
+              {/* Frame Shape */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Frame Shape (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={frameSelection.frame_shape}
+                  onChange={(e) => setFrameSelection({ ...frameSelection, frame_shape: e.target.value })}
+                  placeholder="e.g., Round, Rectangle, Aviator"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1ABC9C] focus:border-transparent"
+                />
+              </div>
+
+              {/* Lens Type */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Lens Type <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={frameSelection.lens_type}
+                  onChange={(e) => setFrameSelection({ ...frameSelection, lens_type: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1ABC9C] focus:border-transparent"
+                >
+                  <option value="">Select lens type</option>
+                  <option value="single_vision">Single Vision</option>
+                  <option value="bifocal">Bifocal</option>
+                  <option value="progressive">Progressive</option>
+                  <option value="reading">Reading</option>
+                  <option value="polarized">Polarized (Sunglasses)</option>
+                  <option value="photochromic">Photochromic (Transition)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setShowFrameModal(false)}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmFrameSelection}
+                className="flex-1 px-4 py-2 bg-[#1ABC9C] text-white rounded-lg hover:bg-[#16A085] transition-colors font-medium"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

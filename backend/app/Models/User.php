@@ -102,6 +102,11 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
+    public function staffAppointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'staff_id');
+    }
+
     // Helper methods
     public function isAdmin(): bool
     {
@@ -116,5 +121,10 @@ class User extends Authenticatable
     public function isClient(): bool
     {
         return $this->role === 'client';
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->role === 'staff';
     }
 }

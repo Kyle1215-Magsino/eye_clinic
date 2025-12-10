@@ -108,6 +108,7 @@ export const AuthProvider = ({ children }) => {
     isAdmin: user?.role === 'admin',
     isDoctor: user?.role === 'doctor',
     isClient: user?.role === 'client',
+    isStaff: user?.role === 'staff',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

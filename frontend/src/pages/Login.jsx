@@ -27,6 +27,8 @@ export default function Login() {
         navigate('/admin/dashboard');
       } else if (user.role === 'doctor') {
         navigate('/doctor/dashboard');
+      } else if (user.role === 'staff') {
+        navigate('/staff/dashboard');
       } else {
         navigate('/client/dashboard');
       }

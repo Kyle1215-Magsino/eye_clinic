@@ -16,6 +16,9 @@ class OrderItem extends Model
         'quantity',
         'unit_price',
         'total_price',
+        'selected_frame_type',
+        'selected_frame_shape',
+        'selected_lens_type',
     ];
 
     protected $casts = [

@@ -9,6 +9,7 @@ import GuestRoute from './components/GuestRoute';
 import AdminLayout from './layouts/AdminLayout';
 import DoctorLayout from './layouts/DoctorLayout';
 import ClientLayout from './layouts/ClientLayout';
+import StaffLayout from './layouts/StaffLayout';
 
 // Auth Pages
 import Landing from './pages/Landing';
@@ -23,6 +24,7 @@ import AdminOrders from './pages/admin/Orders';
 import AdminAppointments from './pages/admin/Appointments';
 import AdminReports from './pages/admin/Reports';
 import AdminAuditLogs from './pages/admin/AuditLogs';
+import AdminInventory from './pages/admin/Inventory';
 
 // Doctor Pages
 import DoctorDashboard from './pages/doctor/Dashboard';
@@ -39,6 +41,10 @@ import ClientCart from './pages/client/Cart';
 import ClientOrders from './pages/client/Orders';
 import ClientPrescriptions from './pages/client/Prescriptions';
 import Profile from './pages/Profile';
+
+// Staff Pages
+import StaffDashboard from './pages/staff/Dashboard';
+import StaffAppointments from './pages/staff/Appointments';
 
 function App() {
   return (
@@ -64,6 +70,7 @@ function App() {
             <Route path="products" element={<AdminProducts />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="appointments" element={<AdminAppointments />} />
+            <Route path="inventory" element={<AdminInventory />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="audit-logs" element={<AdminAuditLogs />} />
             <Route path="notifications" element={<Notifications />} />
@@ -103,6 +110,21 @@ function App() {
             <Route path="cart" element={<ClientCart />} />
             <Route path="orders" element={<ClientOrders />} />
             <Route path="prescriptions" element={<ClientPrescriptions />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
+
+          {/* Staff Routes */}
+          <Route
+            path="/staff"
+            element={
+              <ProtectedRoute allowedRoles={['staff']}>
+                <StaffLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="dashboard" element={<StaffDashboard />} />
+            <Route path="appointments" element={<StaffAppointments />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="profile" element={<Profile />} />
           </Route>

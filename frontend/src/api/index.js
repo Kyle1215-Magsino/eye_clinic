@@ -48,6 +48,15 @@ export const adminAPI = {
   archiveAuditLog: (id) => api.patch(`/api/admin/audit-logs/${id}/archive`),
   unarchiveAuditLog: (id) => api.patch(`/api/admin/audit-logs/${id}/unarchive`),
   bulkArchiveAuditLogs: (ids) => api.post('/api/admin/audit-logs/bulk-archive', { ids }),
+  
+  // Inventory
+  getInventory: (params) => api.get('/api/admin/inventory', { params }),
+  createInventoryTransaction: (data) => api.post('/api/admin/inventory', data),
+  getInventoryStats: (params) => api.get('/api/admin/inventory/stats', { params }),
+  getProductHistory: (productId) => api.get(`/api/admin/inventory/product/${productId}`),
+  archiveInventoryTransaction: (id) => api.patch(`/api/admin/inventory/${id}/archive`),
+  restoreInventoryTransaction: (id) => api.patch(`/api/admin/inventory/${id}/restore`),
+  deleteInventoryTransaction: (id) => api.delete(`/api/admin/inventory/${id}`),
 };
 
 // Doctor APIs

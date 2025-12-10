@@ -45,6 +45,9 @@ class CartController extends Controller
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
+            'selected_frame_type' => 'nullable|string|in:full_rim,semi_rimless,rimless,none',
+            'selected_frame_shape' => 'nullable|string|max:100',
+            'selected_lens_type' => 'nullable|string|max:100',
         ]);
 
         $product = Product::findOrFail($validated['product_id']);
@@ -64,12 +67,20 @@ class CartController extends Controller
                 return response()->json(['message' => 'Not enough stock available.'], 400);
             }
             
-            $cartItem->update(['quantity' => $newQuantity]);
+            $cartItem->update([
+                'quantity' => $newQuantity,
+                'selected_frame_type' => $validated['selected_frame_type'] ?? $cartItem->selected_frame_type,
+                'selected_frame_shape' => $validated['selected_frame_shape'] ?? $cartItem->selected_frame_shape,
+                'selected_lens_type' => $validated['selected_lens_type'] ?? $cartItem->selected_lens_type,
+            ]);
         } else {
             Cart::create([
                 'client_id' => $client->id,
                 'product_id' => $validated['product_id'],
                 'quantity' => $validated['quantity'],
+                'selected_frame_type' => $validated['selected_frame_type'] ?? null,
+                'selected_frame_shape' => $validated['selected_frame_shape'] ?? null,
+                'selected_lens_type' => $validated['selected_lens_type'] ?? null,
             ]);
         }
 

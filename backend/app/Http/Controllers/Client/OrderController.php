@@ -142,6 +142,9 @@ class OrderController extends Controller
                     'quantity' => $cartItem->quantity,
                     'unit_price' => $cartItem->product->price,
                     'total_price' => $cartItem->product->price * $cartItem->quantity,
+                    'selected_frame_type' => $cartItem->selected_frame_type,
+                    'selected_frame_shape' => $cartItem->selected_frame_shape,
+                    'selected_lens_type' => $cartItem->selected_lens_type,
                 ]);
 
                 // Update product stock
